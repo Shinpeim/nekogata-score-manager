@@ -3,7 +3,7 @@ import type { Mock } from 'vitest';
 import { DropboxAuthProvider } from '../dropboxAuth';
 
 // グローバルオブジェクトのモック
-global.fetch = vi.fn();
+globalThis.fetch = vi.fn();
 
 // cryptoのモック
 vi.stubGlobal('crypto', {
@@ -200,7 +200,7 @@ describe('DropboxAuthProvider', () => {
       await authProvider.initialize();
       
       // リフレッシュトークンのレスポンスモック
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({
           access_token: 'new-token',
@@ -244,7 +244,7 @@ describe('DropboxAuthProvider', () => {
       });
       
       // トークン交換のレスポンスモック
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({
           access_token: 'new-token',
@@ -300,7 +300,7 @@ describe('DropboxAuthProvider', () => {
       localStorageMock.setItem('nekogata-dropbox-tokens', JSON.stringify(validToken));
       await authProvider.initialize();
       
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({ account_id: 'user123' })
       });
@@ -317,7 +317,7 @@ describe('DropboxAuthProvider', () => {
       localStorageMock.setItem('nekogata-dropbox-tokens', JSON.stringify(invalidToken));
       await authProvider.initialize();
       
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         status: 401
       });
@@ -342,7 +342,7 @@ describe('DropboxAuthProvider', () => {
       localStorageMock.setItem('nekogata-dropbox-tokens', JSON.stringify(validToken));
       await authProvider.initialize();
       
-      (global.fetch as Mock).mockRejectedValueOnce(new Error('Network error'));
+      (globalThis.fetch as Mock).mockRejectedValueOnce(new Error('Network error'));
       
       const isValid = await authProvider.validateToken();
       expect(isValid).toBe(false);
@@ -376,7 +376,7 @@ describe('DropboxAuthProvider', () => {
       };
       sessionStorageMock.setItem('nekogata-pkce-state', JSON.stringify(pkceState));
       
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({
           access_token: 'new-token',
@@ -427,7 +427,7 @@ describe('DropboxAuthProvider', () => {
       };
       sessionStorageMock.setItem('nekogata-pkce-state', JSON.stringify(pkceState));
       
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         json: () => Promise.resolve({
           error: 'invalid_grant',
@@ -480,7 +480,7 @@ describe('DropboxAuthProvider', () => {
       };
       sessionStorageMock.setItem('nekogata-pkce-state', JSON.stringify(pkceState));
       
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve({
           access_token: 'new-token',

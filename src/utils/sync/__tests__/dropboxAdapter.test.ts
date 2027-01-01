@@ -13,7 +13,7 @@ vi.mock('../dropboxAuth', () => ({
 }));
 
 // グローバルfetchのモック
-global.fetch = vi.fn();
+globalThis.fetch = vi.fn();
 
 describe('DropboxSyncAdapter', () => {
   let adapter: DropboxSyncAdapter;
@@ -98,7 +98,7 @@ describe('DropboxSyncAdapter', () => {
 
   describe('authenticate', () => {
     it('should authenticate and create app folder', async () => {
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: false,
         status: 409 // Folder not found
       }).mockResolvedValueOnce({
@@ -109,7 +109,7 @@ describe('DropboxSyncAdapter', () => {
       
       expect(mockAuthProvider.authenticate).toHaveBeenCalled();
       expect(mockAuthProvider.validateToken).toHaveBeenCalled();
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(globalThis.fetch).toHaveBeenCalledWith(
         expect.stringContaining('files/get_metadata'),
         expect.any(Object)
       );
@@ -166,7 +166,7 @@ describe('DropboxSyncAdapter', () => {
       const setListMetadataJson = {};
       const deletedSetListsJson: unknown[] = [];
       
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({
           ok: true,
           text: () => Promise.resolve(JSON.stringify(chartsJson))
@@ -202,11 +202,11 @@ describe('DropboxSyncAdapter', () => {
         setListMetadata: setListMetadataJson,
         deletedSetLists: deletedSetListsJson
       });
-      expect(global.fetch).toHaveBeenCalledTimes(6);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(6);
     });
 
     it('should return empty data when files do not exist', async () => {
-      (global.fetch as Mock).mockResolvedValue({
+      (globalThis.fetch as Mock).mockResolvedValue({
         ok: false,
         status: 409 // File not found
       });
@@ -227,7 +227,7 @@ describe('DropboxSyncAdapter', () => {
       // URLごとのカウンターを保持
       const urlCallCounts = new Map<string, number>();
       
-      (global.fetch as Mock).mockImplementation((url: string, options) => {
+      (globalThis.fetch as Mock).mockImplementation((url: string, options) => {
         // Dropbox APIはヘッダーにパスを含む場合がある
         const path = options?.headers?.['Dropbox-API-Arg'] 
           ? JSON.parse(options.headers['Dropbox-API-Arg']).path 
@@ -266,12 +266,12 @@ describe('DropboxSyncAdapter', () => {
       
       // authenticate が各ファイルごとに呼ばれることを確認
       expect(mockAuthProvider.authenticate).toHaveBeenCalledTimes(6);
-      expect(global.fetch).toHaveBeenCalledTimes(12); // 各ファイル2回ずつ（初回失敗+リトライ成功）
+      expect(globalThis.fetch).toHaveBeenCalledTimes(12); // 各ファイル2回ずつ（初回失敗+リトライ成功）
     });
 
     it('should throw error when 401 retry also fails', async () => {
       // 両方とも401エラー
-      (global.fetch as Mock).mockResolvedValue({ 
+      (globalThis.fetch as Mock).mockResolvedValue({
         ok: false, 
         status: 401,
         text: () => Promise.resolve('{"error":".tag":"expired_access_token"}')
@@ -316,7 +316,7 @@ describe('DropboxSyncAdapter', () => {
       const mockDeletedCharts: DeletedChartRecord[] = [];
 
       // フォルダ確認とファイルアップロードのモック
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: true }) // フォルダ存在確認
         .mockResolvedValueOnce({ ok: true }) // charts.json upload
         .mockResolvedValueOnce({ ok: true }) // metadata.json upload
@@ -328,7 +328,7 @@ describe('DropboxSyncAdapter', () => {
       await adapter.push(mockCharts, mockMetadata, mockDeletedCharts, [], {}, []);
       
       // アップロードAPIが6回呼ばれることを確認
-      const uploadCalls = (global.fetch as Mock).mock.calls.filter(
+      const uploadCalls = (globalThis.fetch as Mock).mock.calls.filter(
         call => call[0].includes('files/upload')
       );
       expect(uploadCalls).toHaveLength(6);
@@ -341,7 +341,7 @@ describe('DropboxSyncAdapter', () => {
     });
 
     it('should throw error when upload fails', async () => {
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: true }) // フォルダ確認
         .mockResolvedValueOnce({ 
           ok: false, 
@@ -354,7 +354,7 @@ describe('DropboxSyncAdapter', () => {
     });
 
     it('should handle 401 error in push and retry with refreshed token', async () => {
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: true }) // フォルダ確認
         .mockResolvedValueOnce({ ok: false, status: 401, text: () => Promise.resolve('{"error":".tag":"expired_access_token"}') }) // 初回アップロード失敗
         .mockResolvedValueOnce({ ok: true }) // リトライ成功
@@ -368,11 +368,11 @@ describe('DropboxSyncAdapter', () => {
       
       expect(mockAuthProvider.authenticate).toHaveBeenCalledTimes(1);
       // フォルダ確認1回 + アップロード7回（最初の1つがリトライ）
-      expect(global.fetch).toHaveBeenCalledTimes(8);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(8);
     });
 
     it('should throw error when 401 retry also fails in push', async () => {
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: true }) // フォルダ確認
         .mockResolvedValue({ 
           ok: false, 
@@ -396,7 +396,7 @@ describe('DropboxSyncAdapter', () => {
         }
       };
 
-      (global.fetch as Mock).mockResolvedValue({
+      (globalThis.fetch as Mock).mockResolvedValue({
         ok: true,
         text: () => Promise.resolve(JSON.stringify(mockMetadata))
       });
@@ -423,7 +423,7 @@ describe('DropboxSyncAdapter', () => {
       };
 
       // getRemoteMetadata用のモック
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: true }) // charts.json (ignored)
         .mockResolvedValueOnce({
           ok: true,
@@ -435,7 +435,7 @@ describe('DropboxSyncAdapter', () => {
       await adapter.updateMetadata('chart-1', newMetadata);
       
       // アップロード時のデータを確認
-      const uploadCall = (global.fetch as Mock).mock.calls.find(
+      const uploadCall = (globalThis.fetch as Mock).mock.calls.find(
         call => call[0].includes('files/upload')
       );
       expect(uploadCall).toBeDefined();
@@ -451,7 +451,7 @@ describe('DropboxSyncAdapter', () => {
         allocation: { allocated: 2000000000 }
       };
 
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockStorageInfo)
       });
@@ -462,7 +462,7 @@ describe('DropboxSyncAdapter', () => {
         used: 1000000,
         total: 2000000000
       });
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(globalThis.fetch).toHaveBeenCalledWith(
         'https://api.dropboxapi.com/2/users/get_space_usage',
         expect.objectContaining({
           headers: expect.objectContaining({
@@ -478,7 +478,7 @@ describe('DropboxSyncAdapter', () => {
         allocation: {}
       };
 
-      (global.fetch as Mock).mockResolvedValueOnce({
+      (globalThis.fetch as Mock).mockResolvedValueOnce({
         ok: true,
         json: () => Promise.resolve(mockStorageInfo)
       });
@@ -494,7 +494,7 @@ describe('DropboxSyncAdapter', () => {
     });
 
     it('should handle 401 error and retry with refreshed token', async () => {
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: false, status: 401, text: () => Promise.resolve('{"error":".tag":"expired_access_token"}') })
         .mockResolvedValueOnce({
           ok: true,
@@ -505,11 +505,11 @@ describe('DropboxSyncAdapter', () => {
       
       expect(result).toEqual({ used: 1000000, total: 2000000000 });
       expect(mockAuthProvider.authenticate).toHaveBeenCalledTimes(1);
-      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(globalThis.fetch).toHaveBeenCalledTimes(2);
     });
 
     it('should throw error when 401 retry also fails', async () => {
-      (global.fetch as Mock).mockResolvedValue({ 
+      (globalThis.fetch as Mock).mockResolvedValue({
         ok: false, 
         status: 401,
         text: () => Promise.resolve('{"error":".tag":"expired_access_token"}')
@@ -545,7 +545,7 @@ describe('DropboxSyncAdapter', () => {
   describe('ensureAppFolder with 401 error handling', () => {
     it('should handle 401 error when checking folder and retry', async () => {
       // getFolderMetadataが401エラー、リトライ後成功
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: false, status: 401, text: () => Promise.resolve('{"error":".tag":"expired_access_token"}') })
         .mockResolvedValueOnce({ ok: true }); // リトライ成功
 
@@ -556,7 +556,7 @@ describe('DropboxSyncAdapter', () => {
 
     it('should handle 401 error when creating folder and retry', async () => {
       // getFolderMetadataが404、createAppFolderが401エラー
-      (global.fetch as Mock)
+      (globalThis.fetch as Mock)
         .mockResolvedValueOnce({ ok: false, status: 409 }) // フォルダが見つからない
         .mockResolvedValueOnce({ ok: false, status: 401, text: () => Promise.resolve('{"error":".tag":"expired_access_token"}') })
         .mockResolvedValueOnce({ ok: true }); // リトライ成功

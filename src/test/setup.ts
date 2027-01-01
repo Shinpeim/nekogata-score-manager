@@ -17,14 +17,23 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock ResizeObserver
-globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}));
+globalThis.ResizeObserver = vi.fn(function () {
+  return {
+    observe: vi.fn(),
+    unobserve: vi.fn(),
+    disconnect: vi.fn(),
+  };
+});
 
 // Mock IntersectionObserver
-globalThis.IntersectionObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  disconnect: vi.fn(),
-}));
+globalThis.IntersectionObserver = vi.fn(function () {
+  return {
+    root: null,
+    rootMargin: '0px',
+    thresholds: [0],
+    takeRecords: vi.fn(() => []),
+    unobserve: vi.fn(),
+    observe: vi.fn(),
+    disconnect: vi.fn(),
+  };
+});
