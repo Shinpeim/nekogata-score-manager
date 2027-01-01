@@ -4,14 +4,6 @@ import {
   exportMultipleCharts
 } from '../export';
 
-// Blob のモック
-globalThis.Blob = vi.fn().mockImplementation((content: BlobPart[], options: BlobPropertyBag) => ({
-  content,
-  options,
-  size: JSON.stringify(content).length,
-  type: options?.type || 'text/plain'
-}));
-
 // URL のモック
 globalThis.URL = {
   createObjectURL: vi.fn().mockReturnValue('blob:mock-url'),

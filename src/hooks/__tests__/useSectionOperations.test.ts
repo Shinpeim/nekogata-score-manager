@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useSectionOperations } from '../useSectionOperations';
@@ -13,7 +14,7 @@ vi.mock('../../utils/chordCopyPaste', () => ({
 
 describe('useSectionOperations', () => {
   let mockChart: ChordChart;
-  let mockOnUpdateChart: ReturnType<typeof vi.fn>;
+  let mockOnUpdateChart: Mock;
 
   beforeEach(() => {
     mockChart = {

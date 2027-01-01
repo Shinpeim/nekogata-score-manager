@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useChordOperations } from '../useChordOperations';
@@ -18,7 +19,7 @@ vi.mock('../../utils/lineBreakHelpers', () => ({
 
 describe('useChordOperations', () => {
   let mockChart: ChordChart;
-  let mockOnUpdateChart: ReturnType<typeof vi.fn>;
+  let mockOnUpdateChart: Mock;
 
   beforeEach(() => {
     mockChart = {

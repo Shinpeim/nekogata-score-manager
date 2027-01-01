@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { vi } from 'vitest';
 import type { SyncResult } from '../../types/sync';
 import type { SetListLibrary } from '../../types/setList';
@@ -6,27 +7,27 @@ import type { ChordLibrary } from '../../types/chord';
 interface MockSetListManagement {
   setLists: SetListLibrary;
   currentSetListId: string | null;
-  setCurrentSetList: ReturnType<typeof vi.fn>;
-  getCurrentSetList: ReturnType<typeof vi.fn>;
-  getSetListById: ReturnType<typeof vi.fn>;
-  getSetListsArray: ReturnType<typeof vi.fn>;
-  hasSetLists: ReturnType<typeof vi.fn>;
-  getSetListsCount: ReturnType<typeof vi.fn>;
+  setCurrentSetList: Mock;
+  getCurrentSetList: Mock;
+  getSetListById: Mock;
+  getSetListsArray: Mock;
+  hasSetLists: Mock;
+  getSetListsCount: Mock;
   isLoading: boolean;
   error: string | null;
-  addSetList: ReturnType<typeof vi.fn>;
-  updateSetList: ReturnType<typeof vi.fn>;
-  updateSetListOrder: ReturnType<typeof vi.fn>;
-  deleteSetList: ReturnType<typeof vi.fn>;
-  deleteMultipleSetLists: ReturnType<typeof vi.fn>;
-  createNewSetList: ReturnType<typeof vi.fn>;
-  loadInitialData: ReturnType<typeof vi.fn>;
-  loadFromStorage: ReturnType<typeof vi.fn>;
-  clearError: ReturnType<typeof vi.fn>;
-  applySyncedSetLists: ReturnType<typeof vi.fn>;
-  hasDataChanges: ReturnType<typeof vi.fn>;
-  subscribeSyncNotification: ReturnType<typeof vi.fn>;
-  notifySync: ReturnType<typeof vi.fn>;
+  addSetList: Mock;
+  updateSetList: Mock;
+  updateSetListOrder: Mock;
+  deleteSetList: Mock;
+  deleteMultipleSetLists: Mock;
+  createNewSetList: Mock;
+  loadInitialData: Mock;
+  loadFromStorage: Mock;
+  clearError: Mock;
+  applySyncedSetLists: Mock;
+  hasDataChanges: Mock;
+  subscribeSyncNotification: Mock;
+  notifySync: Mock;
 }
 
 /**
@@ -60,16 +61,16 @@ export const createMockSetListManagement = (overrides: Partial<MockSetListManage
 });
 
 interface MockChartSync {
-  syncCharts: ReturnType<typeof vi.fn>;
+  syncCharts: Mock;
   isSyncing: boolean;
   lastSyncTime: Date | null;
   syncError: string | null;
   syncConfig: { autoSync: boolean; showConflictWarning: boolean };
   isAuthenticated: boolean;
-  authenticate: ReturnType<typeof vi.fn>;
-  signOut: ReturnType<typeof vi.fn>;
-  updateSyncConfig: ReturnType<typeof vi.fn>;
-  clearSyncError: ReturnType<typeof vi.fn>;
+  authenticate: Mock;
+  signOut: Mock;
+  updateSyncConfig: Mock;
+  clearSyncError: Mock;
   charts: ChordLibrary;
   currentChartId: string | null;
   setLists: SetListLibrary;
